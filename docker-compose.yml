@@ -1,0 +1,113 @@
+services:
+
+  gateway:
+    image: nginx:alpine
+    container_name: gateway
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/site:/usr/share/nginx/html:ro
+    ports:
+      - "80:80"
+    depends_on:
+      - user-service
+      - product-service
+      - order-service
+    networks:
+      - app-network
+
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    ports:
+      - "5001:5001"
+    environment:
+      - DB_HOST=user-db
+      - DB_NAME=users
+      - DB_USER=postgres
+      - DB_PASS=secret
+    depends_on:
+      user-db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  product-service:
+    build: ./product-service
+    container_name: product-service
+    ports:
+      - "5002:5002"
+    environment:
+      - MONGO_URI=mongodb://product-db:27017
+    depends_on:
+      product-db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    ports:
+      - "5003:5003"
+    environment:
+      - REDIS_URL=redis://order-cache:6379
+    depends_on:
+      order-cache:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  user-db:
+    image: postgres:15
+    container_name: user-db
+    environment:
+      - POSTGRES_DB=users
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=secret
+    volumes:
+      - user-db-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d users"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-network
+
+  product-db:
+    image: mongo:7
+    container_name: product-db
+    volumes:
+      - product-db-data:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - app-network
+
+  order-cache:
+    image: redis:7-alpine
+    container_name: order-cache
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  user-db-data:
+  product-db-data:

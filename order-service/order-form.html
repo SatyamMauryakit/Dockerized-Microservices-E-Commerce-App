@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LUXE ORDER</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #141414;
+      --card: #1a1a1a;
+      --border: #2a2a2a;
+      --accent: #c9a96e;
+      --accent-soft: rgba(201,169,110,0.12);
+      --accent-glow: rgba(201,169,110,0.3);
+      --text: #f0ece4;
+      --muted: #7a7570;
+      --danger: #e05c5c;
+      --success: #5cb87a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── Header ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(13,13,13,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      animation: slideDown .6s ease both;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      letter-spacing: 0.15em;
+      color: var(--accent);
+    }
+
+    .logo span { font-style: italic; color: var(--text); }
+
+    .header-steps {
+      display: flex; gap: 32px; align-items: center;
+    }
+
+    .step {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 500;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: var(--muted); transition: color .3s;
+    }
+    .step.active { color: var(--accent); }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 1px solid var(--muted);
+      display: grid; place-items: center;
+      font-size: 11px; transition: all .3s;
+    }
+    .step.active .step-num {
+      background: var(--accent); color: #0d0d0d;
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .step-divider { width: 40px; height: 1px; background: var(--border); }
+
+    /* ── Layout ── */
+    main {
+      max-width: 1200px; margin: 0 auto;
+      padding: 48px 24px 80px;
+      display: grid; grid-template-columns: 1fr 400px; gap: 32px;
+      position: relative; z-index: 1;
+    }
+
+    /* ── Section title ── */
+    .section-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 11px; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 400;
+      margin-bottom: 28px; line-height: 1.2;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 20px;
+      animation: fadeUp .5s ease both;
+      transition: border-color .3s;
+    }
+    .card:hover { border-color: rgba(201,169,110,.2); }
+
+    /* ── Form ── */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+    label {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    input, select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .25s, box-shadow .25s;
+      width: 100%;
+    }
+    input::placeholder { color: var(--muted); }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    select { appearance: none; cursor: pointer; }
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '⌄';
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
+
+    /* ── Card icons ── */
+    .card-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px;
+    }
+    .card-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--accent-soft); border: 1px solid rgba(201,169,110,.2);
+      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+    }
+    .card-title { font-size: 16px; font-weight: 500; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Payment method tabs ── */
+    .payment-tabs {
+      display: flex; gap: 10px; margin-bottom: 22px;
+    }
+    .pay-tab {
+      flex: 1; padding: 12px 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 500; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .06em;
+      transition: all .25s;
+    }
+    .pay-tab.active {
+      border-color: var(--accent); color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 16px var(--accent-soft);
+    }
+    .pay-tab .tab-icon { font-size: 20px; }
+
+    /* ── Delivery options ── */
+    .delivery-options { display: flex; flex-direction: column; gap: 10px; }
+    .delivery-opt {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; cursor: pointer; transition: all .25s;
+    }
+    .delivery-opt.selected {
+      border-color: var(--accent); background: var(--accent-soft);
+    }
+    .radio-ring {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid var(--muted); display: grid; place-items: center;
+      transition: all .25s; flex-shrink: 0;
+    }
+    .delivery-opt.selected .radio-ring {
+      border-color: var(--accent);
+    }
+    .radio-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); transform: scale(0); transition: transform .25s;
+    }
+    .delivery-opt.selected .radio-dot { transform: scale(1); }
+    .opt-info { flex: 1; }
+    .opt-name { font-size: 14px; font-weight: 500; }
+    .opt-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .opt-price { font-size: 14px; font-weight: 500; color: var(--accent); }
+
+    /* ── Right column – Order summary ── */
+    .summary-col { position: sticky; top: 100px; align-self: start; }
+
+    .order-items { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+
+    .order-item {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .item-img {
+      width: 60px; height: 60px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 28px; flex-shrink: 0;
+      position: relative; overflow: hidden;
+    }
+    .item-badge {
+      position: absolute; top: -4px; right: -4px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: #0d0d0d;
+      font-size: 10px; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .item-info { flex: 1; }
+    .item-name { font-size: 14px; font-weight: 500; }
+    .item-variant { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .item-price { font-size: 15px; font-weight: 500; color: var(--accent); }
+
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* ── Coupon ── */
+    .coupon-row {
+      display: flex; gap: 10px; margin-bottom: 24px;
+    }
+    .coupon-row input { flex: 1; }
+    .btn-outline {
+      padding: 13px 20px; border-radius: 10px;
+      border: 1px solid var(--accent); background: transparent;
+      color: var(--accent); font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      white-space: nowrap; transition: all .25s; letter-spacing: .04em;
+    }
+    .btn-outline:hover { background: var(--accent-soft); }
+
+    /* ── Totals ── */
+    .totals { display: flex; flex-direction: column; gap: 12px; }
+    .total-row {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .total-label { font-size: 13px; color: var(--muted); }
+    .total-val { font-size: 14px; font-weight: 500; }
+    .total-val.green { color: var(--success); }
+    .total-val.accent { color: var(--accent); }
+    .total-row.grand .total-label {
+      font-family: 'Playfair Display', serif; font-size: 17px; color: var(--text);
+    }
+    .total-row.grand .total-val {
+      font-family: 'Playfair Display', serif; font-size: 22px; color: var(--accent);
+    }
+
+    /* ── Place Order button ── */
+    .btn-primary {
+      width: 100%; margin-top: 24px;
+      padding: 18px; border-radius: 12px;
+      background: linear-gradient(135deg, #c9a96e, #e8c987, #c9a96e);
+      background-size: 200% 100%;
+      color: #0d0d0d; border: none;
+      font-family: 'Playfair Display', serif;
+      font-size: 16px; font-weight: 700;
+      letter-spacing: .08em; cursor: pointer;
+      transition: background-position .4s, transform .2s, box-shadow .3s;
+      box-shadow: 0 4px 30px rgba(201,169,110,0.25);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-primary:hover {
+      background-position: right center;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 40px rgba(201,169,110,0.4);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .secure-note {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      margin-top: 14px; font-size: 11px; color: var(--muted);
+      letter-spacing: .06em; text-transform: uppercase;
+    }
+
+    /* ── Promo badge ── */
+    .promo-strip {
+      background: linear-gradient(90deg, var(--accent-soft), transparent);
+      border: 1px solid rgba(201,169,110,.2);
+      border-radius: 10px; padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px; font-size: 13px;
+    }
+    .promo-strip strong { color: var(--accent); }
+
+    /* ── Animations ── */
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card:nth-child(1) { animation-delay: .1s; }
+    .card:nth-child(2) { animation-delay: .2s; }
+    .card:nth-child(3) { animation-delay: .3s; }
+    .summary-col { animation: fadeUp .5s .2s ease both; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      .summary-col { position: static; }
+      header { padding: 16px 20px; }
+      .header-steps { gap: 16px; }
+      .step-label { display: none; }
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      main { padding: 24px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="logo">LUXE <span>Market</span></div>
+  <div class="header-steps">
+    <div class="step">
+      <div class="step-num">✓</div>
+      <span class="step-label">Cart</span>
+    </div>
+    <div class="step-divider"></div>
+    <div class="step active">
+      <div class="step-num">2</div>
+      <span class="step-label">Order</span>
+    </div>
+    <div class="step-divider"></div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <span class="step-label">Confirm</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ══ LEFT COLUMN ══ -->
+  <div class="left-col">
+    <div class="section-label">Step 01</div>
+    <h1 class="section-title">Complete your order</h1>
+
+    <!-- Shipping Info -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">📦</div>
+        <div>
+          <div class="card-title">Shipping Address</div>
+          <div class="card-sub">Where should we deliver?</div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="James" />
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Anderson" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="james@example.com" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label>Pincode</label>
+          <input type="text" placeholder="400 001" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Street Address</label>
+        <input type="text" placeholder="Building, Street, Area" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" placeholder="Mumbai" />
+        </div>
+        <div class="form-group">
+          <label>State</label>
+          <div class="select-wrap">
+            <select>
+              <option>Maharashtra</option>
+              <option>Delhi</option>
+              <option>Karnataka</option>
+              <option>Tamil Nadu</option>
+              <option>Gujarat</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delivery Options -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🚚</div>
+        <div>
+          <div class="card-title">Delivery Method</div>
+          <div class="card-sub">Choose your preferred shipping speed</div>
+        </div>
+      </div>
+      <div class="delivery-options">
+        <div class="delivery-opt selected" onclick="selectDelivery(this)">
+          <div class="radio-ring"><div class="radio-dot"></div></div>
+          <div class="opt-info">
+            <div class="opt-name">Standard Delivery</div>
+            <div class="opt-desc">5–7 business days</div>
+          </div>
+          <div class="opt-price">FREE</div>
+        </div>
+        <div class="delivery-opt" onclick="selectDelivery(this)">
+          <div class="radio-ring"><div class="radio-dot"></div></div>
+          <div class="opt-info">
+            <div class="opt-name">Express Delivery</div>
+            <div class="opt-desc">2–3 business days</div>
+          </div>
+          <div class="opt-price">₹149</div>
+        </div>
+        <div class="delivery-opt" onclick="selectDelivery(this)">
+          <div class="radio-ring"><div class="radio-dot"></div></div>
+          <div class="opt-info">
+            <div class="opt-name">Next Day Delivery</div>
+            <div class="opt-desc">Order before 2 PM today</div>
+          </div>
+          <div class="opt-price">₹299</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">💳</div>
+        <div>
+          <div class="card-title">Payment Details</div>
+          <div class="card-sub">All transactions are 256-bit encrypted</div>
+        </div>
+      </div>
+
+      <div class="payment-tabs">
+        <div class="pay-tab active" onclick="selectTab(this)">
+          <span class="tab-icon">💳</span> Card
+        </div>
+        <div class="pay-tab" onclick="selectTab(this)">
+          <span class="tab-icon">📱</span> UPI
+        </div>
+        <div class="pay-tab" onclick="selectTab(this)">
+          <span class="tab-icon">🏦</span> NetBank
+        </div>
+        <div class="pay-tab" onclick="selectTab(this)">
+          <span class="tab-icon">💵</span> COD
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Card Number</label>
+        <input type="text" placeholder="4242  4242  4242  4242" maxlength="19"
+          oninput="formatCard(this)" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Expiry Date</label>
+          <input type="text" placeholder="MM / YY" maxlength="7"
+            oninput="formatExpiry(this)" />
+        </div>
+        <div class="form-group">
+          <label>CVV</label>
+          <input type="password" placeholder="•••" maxlength="4" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Cardholder Name</label>
+        <input type="text" placeholder="As on card" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT COLUMN – Summary ══ -->
+  <div class="summary-col">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🛍️</div>
+        <div>
+          <div class="card-title">Order Summary</div>
+          <div class="card-sub">3 items in your cart</div>
+        </div>
+      </div>
+
+      <div class="promo-strip">
+        🎁 <span>Use code <strong>LUXE20</strong> for 20% off your first order</span>
+      </div>
+
+      <div class="order-items">
+        <div class="order-item">
+          <div class="item-img">
+            👟 <div class="item-badge">1</div>
+          </div>
+          <div class="item-info">
+            <div class="item-name">Air Mesh Sneakers</div>
+            <div class="item-variant">White · Size 9</div>
+          </div>
+          <div class="item-price">₹3,499</div>
+        </div>
+        <div class="order-item">
+          <div class="item-img">
+            🎧 <div class="item-badge">2</div>
+          </div>
+          <div class="item-info">
+            <div class="item-name">Pro Wireless Headphones</div>
+            <div class="item-variant">Matte Black</div>
+          </div>
+          <div class="item-price">₹7,999</div>
+        </div>
+        <div class="order-item">
+          <div class="item-img">
+            ⌚ <div class="item-badge">1</div>
+          </div>
+          <div class="item-info">
+            <div class="item-name">Smart Watch Series X</div>
+            <div class="item-variant">Midnight Blue</div>
+          </div>
+          <div class="item-price">₹12,499</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="coupon-row">
+        <input type="text" placeholder="Promo code" id="couponInput"/>
+        <button class="btn-outline" onclick="applyCoupon()">Apply</button>
+      </div>
+
+      <div class="totals">
+        <div class="total-row">
+          <span class="total-label">Subtotal (4 items)</span>
+          <span class="total-val">₹23,997</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">Discount (LUXE20)</span>
+          <span class="total-val green" id="discount">—</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">Shipping</span>
+          <span class="total-val" id="shipping-val">FREE</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">GST (18%)</span>
+          <span class="total-val">₹4,319</span>
+        </div>
+        <div class="divider"></div>
+        <div class="total-row grand">
+          <span class="total-label">Total</span>
+          <span class="total-val" id="grand-total">₹28,316</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="placeOrder()">
+        <span>Place Order</span>
+        <span>→</span>
+      </button>
+
+      <div class="secure-note">
+        🔒 &nbsp; Secured by SSL &nbsp;·&nbsp; 256-bit encryption
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  /* Delivery selection */
+  function selectDelivery(el) {
+    document.querySelectorAll('.delivery-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    const price = el.querySelector('.opt-price').textContent;
+    document.getElementById('shipping-val').textContent = price;
+  }
+
+  /* Payment tab selection */
+  function selectTab(el) {
+    document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  /* Card number formatting */
+  function formatCard(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 16);
+    input.value = v.replace(/(\d{4})(?=\d)/g, '$1  ');
+  }
+
+  /* Expiry formatting */
+  function formatExpiry(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 4);
+    if (v.length >= 2) v = v.slice(0,2) + ' / ' + v.slice(2);
+    input.value = v;
+  }
+
+  /* Coupon */
+  function applyCoupon() {
+    const code = document.getElementById('couponInput').value.trim().toUpperCase();
+    const disc = document.getElementById('discount');
+    if (code === 'LUXE20') {
+      disc.textContent = '−₹4,799';
+      disc.style.color = 'var(--success)';
+      document.getElementById('grand-total').textContent = '₹23,517';
+    } else if (code) {
+      disc.textContent = 'Invalid code';
+      disc.style.color = 'var(--danger)';
+    }
+  }
+
+  /* Place Order */
+  function placeOrder() {
+    const btn = document.querySelector('.btn-primary');
+    btn.innerHTML = '<span>Processing…</span>';
+    btn.style.opacity = '.7';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = '<span>✓ Order Placed!</span>';
+      btn.style.opacity = '1';
+      btn.style.background = 'linear-gradient(135deg,#5cb87a,#7dd99a)';
+    }, 1800);
+  }
+</script>
+</body>
+</html>

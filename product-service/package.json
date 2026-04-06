@@ -1,0 +1,4 @@
+{
+  "name": "product-service",
+  "dependencies": { "express": "^4.18.0", "mongodb": "^6.0.0" }
+}
